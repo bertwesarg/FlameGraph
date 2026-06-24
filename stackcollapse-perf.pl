@@ -233,7 +233,7 @@ while (defined($_ = <>)) {
 				unshift @stack, "";
 			}
 		}
-		remember_stack(join(";", @stack), $m_period) if @stack;
+		remember_stack(join("\x1c", @stack), $m_period) if @stack;
 		undef @stack;
 		undef $pname;
 		next;
@@ -285,13 +285,13 @@ while (defined($_ = <>)) {
 		($m_pid, $m_tid, $m_period) = ($pid, $tid, $period);
 
 		if ($include_tid) {
-			$pname = "$comm-$m_pid/$m_tid";
+			$pname = "$m_pid\x1e$comm\x1e$m_tid\x1e";
 		} elsif ($include_pid) {
-			$pname = "$comm-$m_pid";
+			$pname = "$m_pid\x1e$comm\x1e";
 		} else {
 			$pname = "$comm";
 		}
-		$pname =~ tr/ /_/;
+		#$pname =~ tr/ /_/;
 
 	#
 	# stack line
@@ -379,11 +379,11 @@ while (defined($_ = <>)) {
 			# detect jit from the module name; eg:
 			#          7f722d142778 Ljava/io/PrintStream;::print (/tmp/perf-19982.map)
 			if (scalar(@inline) > 0) {
-				$func .= "_[i]" unless $func =~ m/\_\[i\]/;	# inlined
+				$func .= "\x1dinlined" unless $func =~ m/\_\[i\]/;	# inlined
 			} elsif ($annotate_kernel == 1 && $mod =~ m/(^\[|vmlinux$)/ && $mod !~ /unknown/) {
-				$func .= "_[k]";	# kernel
+				$func .= "\x1dkernel";	# kernel
 			} elsif ($annotate_jit == 1 && $mod =~ m:/tmp/perf-\d+\.map:) {
-				$func .= "_[j]" unless $func =~ m/\_\[j\]/;	# jitted
+				$func .= "\x1djit" unless $func =~ m/\_\[j\]/;	# jitted
 			}
 
 			#
@@ -431,5 +431,5 @@ while (defined($_ = <>)) {
 }
 
 foreach my $k (sort { $a cmp $b } keys %collapsed) {
-	print "$k $collapsed{$k}\n";
+	print "$k\x1e$collapsed{$k}\n";
 }
